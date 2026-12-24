@@ -18,10 +18,12 @@ if (!$doctorId) {
 // Load only today's appointments for this doctor, earliest first.
 $stmt = $pdo->prepare(
     'SELECT a.id, a.appointment_time, a.reason, a.status,
-            p.id AS patient_id, u.full_name AS patient_name
+            p.id AS patient_id, u.full_name AS patient_name,
+            v.id AS visit_id
      FROM appointments a
      JOIN patients p ON p.id = a.patient_id
      JOIN users u ON u.id = p.user_id
+     LEFT JOIN visits v ON v.appointment_id = a.id
      WHERE a.doctor_id = ? AND a.appointment_date = CURDATE()
      ORDER BY a.appointment_time ASC'
 );
@@ -65,6 +67,9 @@ require __DIR__ . '/../../includes/header.php';
                             <button type="submit">Mark No-show</button>
                         </form>
                     <?php endif; ?>
+                    <?php if ($appointment['status'] === 'completed' && $appointment['visit_id']): ?>
+                    <a href="lab-result.php?visit=<?= e($appointment['visit_id']) ?>">Add Lab Result</a>
+                <?php endif; ?>
                     <a href="history.php?patient=<?= e($appointment['patient_id']) ?>">History</a>
                 </td>
             </tr>

@@ -23,6 +23,7 @@ if ($patientId) {
     );
     $stmt->execute([(int) $patientId]);
     $visits = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
 }
 
 $pageTitle = 'My history';
@@ -51,6 +52,36 @@ require __DIR__ . '/../../includes/header.php';
                 <?php endif; ?>
 
                 <h4>Lab Results</h4>
+                
+         <?php
+        $labStmt = $pdo->prepare(
+            'SELECT test_name, result, file_path, created_at
+             FROM lab_results
+             WHERE visit_id = ?
+             ORDER BY created_at DESC'
+        );
+        $labStmt->execute([$visit['visit_id']]);
+        $labResults = $labStmt->fetchAll(PDO::FETCH_ASSOC);
+        ?>
+        <?php if (!$labResults): ?>
+            <p>No lab results available.</p>
+        <?php else: ?>
+            <?php foreach ($labResults as $lab): ?>
+                <div>
+                    <p><strong>Test:</strong> <?= e($lab['test_name']) ?></p>
+                    <p><strong>Result:</strong> <?= e($lab['result'] ?? '') ?></p>
+                    <p><strong>Date:</strong> <?= e($lab['created_at']) ?></p>
+                    <?php if (!empty($lab['file_path'])): ?>
+                        <a href="../../uploads/<?= rawurlencode(basename($lab['file_path'])) ?>"
+                           target="_blank" rel="noopener">
+                            View Lab File
+                        </a>
+                    <?php endif; ?>
+                </div>
+                <hr>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </section>
                 <?php
                 $labStmt = $pdo->prepare(
                     'SELECT test_name, result, file_path, created_at
